@@ -50,7 +50,7 @@
             cubeEast.material.emissiveColor = BABYLON.Color3.Green();
 
             BABYLON.SceneLoader.ImportMesh("", "./", "sea-turtle-base.glb", scene, (meshes) => {
-                meshes[0].position = new BABYLON.Vector3(0, 0, distance);
+                meshes[0].position = new BABYLON.Vector3(0, 0, -distance);
             });
 
             const cubeWest = BABYLON.MeshBuilder.CreateBox("Ouest", { size: cubeSize }, scene);
