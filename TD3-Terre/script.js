@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const apiKey = 'rc_live_3c016bda6b3d41239f68bcac382a955a';
+const apiKey = 'rc_live_2f251156837a4911b1b7c7d8818dc2af';
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera( 45, window.innerWidth / window.innerHeight, 0.1, 100 );
@@ -64,6 +64,11 @@ const drapeaux = [];
 fetch( 'https://api.restcountries.com/countries/v5?limit=100&api_key=' + apiKey )
   .then( res => res.json() )
   .then( data => {
+    if ( data.errors ) {
+      document.getElementById('nbPays').textContent = 'erreur API : ' + data.errors[0].message;
+      return;
+    }
+
     const loader = new THREE.TextureLoader();
 
     data.data.objects.forEach( pays => {
