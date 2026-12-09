@@ -49,9 +49,24 @@
             cubeEast.material = new BABYLON.StandardMaterial("matE", scene);
             cubeEast.material.emissiveColor = BABYLON.Color3.Green();
 
+            let tortue = [];
+
             BABYLON.SceneLoader.ImportMesh("", "./", "sea-turtle-base.glb", scene, (meshes) => {
-                meshes[0].position = new BABYLON.Vector3(0, 0, -distance);
+                tortue = meshes;
+                tortue[0].position = new BABYLON.Vector3(0, 0, -distance);
             });
+
+            scene.onPointerDown = (event, pick) => {
+                if (pick.hit && tortue.includes(pick.pickedMesh)) {
+                    const position = tortue[0].position.clone();
+                    tortue[0].dispose();
+                    tortue = [];
+
+                    BABYLON.SceneLoader.ImportMesh("", "./", "Duck.glb", scene, (meshes) => {
+                        meshes[0].position = position;
+                    });
+                }
+            };
 
             const cubeWest = BABYLON.MeshBuilder.CreateBox("Ouest", { size: cubeSize }, scene);
             cubeWest.position = new BABYLON.Vector3(-distance, 0, 0);
