@@ -5,9 +5,13 @@ body {
     font-family: Arial, sans-serif;
 }
 
-h1 {
+#infos {
     position: absolute;
-    color: white;
     left: 20px;
     top: 10px;
+    color: white;
+}
+
+#infos a {
+    color: white;
 }

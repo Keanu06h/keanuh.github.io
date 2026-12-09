@@ -1,13 +1,21 @@
 import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const apiKey = 'rc_live_3c016bda6b3d41239f68bcac382a955a';
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera( 45, window.innerWidth / window.innerHeight, 0.1, 100 );
 camera.position.z = 3;
 
-const renderer = new THREE.WebGLRenderer();
+const renderer = new THREE.WebGLRenderer( { antialias: true } );
 renderer.setSize( window.innerWidth, window.innerHeight );
 renderer.setAnimationLoop( animate );
 document.body.appendChild( renderer.domElement );
+
+const controls = new OrbitControls( camera, renderer.domElement );
+controls.enableDamping = true;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.3;
 
 scene.add( new THREE.AmbientLight( 0xffffff, 1 ) );
 const light = new THREE.DirectionalLight( 0xffffff, 2 );
@@ -33,15 +41,23 @@ function latLonToXYZ( lat, lon, r ) {
 }
 
 navigator.geolocation.getCurrentPosition( function( pos ) {
+  const lat = pos.coords.latitude;
+  const lon = pos.coords.longitude;
+  document.getElementById('moi').textContent = lat.toFixed(3) + ', ' + lon.toFixed(3);
+
   const marqueur = new THREE.Mesh(
     new THREE.SphereGeometry( 0.02 ),
     new THREE.MeshBasicMaterial( { color: 0xff0000 } )
   );
-  marqueur.position.copy( latLonToXYZ( pos.coords.latitude, pos.coords.longitude, 1.01 ) );
+  marqueur.position.copy( latLonToXYZ( lat, lon, 1.01 ) );
   terre.add( marqueur );
+
+  terre.rotation.y = -( lon + 90 ) * Math.PI / 180;
+}, function( err ) {
+  document.getElementById('moi').textContent = 'pas de position (' + err.message + ')';
 });
 
-const apiKey = 'rc_live_3c016bda6b3d41239f68bcac382a955a';
+const drapeaux = [];
 
 fetch( 'https://api.restcountries.com/countries/v5?limit=100&api_key=' + apiKey )
   .then( res => res.json() )
@@ -59,11 +75,46 @@ fetch( 'https://api.restcountries.com/countries/v5?limit=100&api_key=' + apiKey 
       const pos = latLonToXYZ( pays.coordinates.lat, pays.coordinates.lng, 1.02 );
       drapeau.position.copy( pos );
       drapeau.lookAt( pos.clone().multiplyScalar( 2 ) );
+      drapeau.userData = pays;
       terre.add( drapeau );
+      drapeaux.push( drapeau );
     });
+
+    document.getElementById('nbPays').textContent = drapeaux.length;
+  })
+  .catch( err => {
+    document.getElementById('nbPays').textContent = 'erreur (' + err.message + ')';
   });
 
+const raycaster = new THREE.Raycaster();
+const souris = new THREE.Vector2();
+
+renderer.domElement.addEventListener( 'click', function( e ) {
+  souris.x = ( e.clientX / window.innerWidth ) * 2 - 1;
+  souris.y = -( e.clientY / window.innerHeight ) * 2 + 1;
+  raycaster.setFromCamera( souris, camera );
+
+  const touche = raycaster.intersectObjects( drapeaux )[0];
+  if ( !touche ) return;
+
+  const pays = touche.object.userData;
+  const nom = pays.names.translations.fra ? pays.names.translations.fra.common : pays.names.common;
+  const capitale = pays.capitals[0] ? pays.capitals[0].name : '?';
+
+  document.getElementById('details').innerHTML =
+    '<b>' + nom + '</b><br>' +
+    'Capitale : ' + capitale + '<br>' +
+    'Population : ' + pays.population.toLocaleString('fr-FR') + '<br>' +
+    'Superficie : ' + pays.area.kilometers.toLocaleString('fr-FR') + ' km²';
+});
+
 function animate() {
-  terre.rotation.y += 0.002;
+  controls.update();
   renderer.render( scene, camera );
 }
+
+window.addEventListener( 'resize', function() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize( window.innerWidth, window.innerHeight );
+});
