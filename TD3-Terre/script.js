@@ -23,6 +23,8 @@ light.position.set( 5, 3, 5 );
 scene.add( light );
 
 const texture = new THREE.TextureLoader().load('./earth.jpg');
+texture.colorSpace = THREE.SRGBColorSpace;
+texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
 const terre = new THREE.Mesh(
   new THREE.SphereGeometry( 1, 64, 64 ),
   new THREE.MeshStandardMaterial( { map: texture } )
@@ -67,9 +69,12 @@ fetch( 'https://api.restcountries.com/countries/v5?limit=100&api_key=' + apiKey 
     data.data.objects.forEach( pays => {
       if ( !pays.flag.url_png ) return;
 
+      const textureDrapeau = loader.load( pays.flag.url_png );
+      textureDrapeau.colorSpace = THREE.SRGBColorSpace;
+
       const drapeau = new THREE.Mesh(
         new THREE.PlaneGeometry( 0.06, 0.04 ),
-        new THREE.MeshBasicMaterial( { map: loader.load( pays.flag.url_png ), side: THREE.DoubleSide } )
+        new THREE.MeshBasicMaterial( { map: textureDrapeau } )
       );
 
       const pos = latLonToXYZ( pays.coordinates.lat, pays.coordinates.lng, 1.02 );
