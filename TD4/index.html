@@ -49,22 +49,26 @@
             cubeEast.material = new BABYLON.StandardMaterial("matE", scene);
             cubeEast.material.emissiveColor = BABYLON.Color3.Green();
 
-            let tortue = [];
+            let objet = [];
+            let estTortue = true;
 
-            BABYLON.SceneLoader.ImportMesh("", "./", "sea-turtle-base.glb", scene, (meshes) => {
-                tortue = meshes;
-                tortue[0].position = new BABYLON.Vector3(0, 0, -distance);
-            });
+            const charger = (fichier, position) => {
+                BABYLON.SceneLoader.ImportMesh("", "./", fichier, scene, (meshes) => {
+                    objet = meshes;
+                    objet[0].position = position;
+                });
+            };
+
+            charger("sea-turtle-base.glb", new BABYLON.Vector3(0, 0, -distance));
 
             scene.onPointerDown = (event, pick) => {
-                if (pick.hit && tortue.includes(pick.pickedMesh)) {
-                    const position = tortue[0].position.clone();
-                    tortue[0].dispose();
-                    tortue = [];
+                if (pick.hit && objet.includes(pick.pickedMesh)) {
+                    const position = objet[0].position.clone();
+                    objet[0].dispose();
+                    objet = [];
 
-                    BABYLON.SceneLoader.ImportMesh("", "./", "Duck.glb", scene, (meshes) => {
-                        meshes[0].position = position;
-                    });
+                    estTortue = !estTortue;
+                    charger(estTortue ? "sea-turtle-base.glb" : "Duck.glb", position);
                 }
             };
 
