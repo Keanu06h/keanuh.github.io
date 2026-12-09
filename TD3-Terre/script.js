@@ -72,9 +72,9 @@ fetch( 'https://api.restcountries.com/countries/v5?limit=100&api_key=' + apiKey 
     const loader = new THREE.TextureLoader();
 
     data.data.objects.forEach( pays => {
-      if ( !pays.flag.url_png ) return;
+      if ( !pays.codes.alpha_2 ) return;
 
-      const textureDrapeau = loader.load( pays.flag.url_png );
+      const textureDrapeau = loader.load( 'https://flagcdn.com/w160/' + pays.codes.alpha_2.toLowerCase() + '.png' );
       textureDrapeau.colorSpace = THREE.SRGBColorSpace;
 
       const drapeau = new THREE.Mesh(
